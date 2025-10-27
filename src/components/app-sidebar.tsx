@@ -42,12 +42,12 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              href="/"
+              href="/dashboard"
               asChild
-              isActive={isActive("/")}
+              isActive={isActive("/dashboard")}
               tooltip={{ children: "Dashboard" }}
             >
-              <Link href="/">
+              <Link href="/dashboard">
                 <LayoutDashboard />
                 <span>Dashboard</span>
               </Link>
