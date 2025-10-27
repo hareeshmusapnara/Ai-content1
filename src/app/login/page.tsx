@@ -29,6 +29,7 @@ import { useAuth } from "@/firebase";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Icons } from "@/components/icons";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
@@ -73,10 +74,14 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Card className="mx-auto max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background to-accent/10">
+      <Card className="mx-auto max-w-sm w-full bg-card/80 backdrop-blur-sm border-border/50">
+        <CardHeader className="text-center">
+           <Link href="/" className="flex items-center gap-2 justify-center mb-4" prefetch={false}>
+            <Icons.logo className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold">SynergyAI</span>
+          </Link>
+          <CardTitle className="text-2xl">Welcome Back</CardTitle>
           <CardDescription>
             Enter your email below to login to your account
           </CardDescription>
@@ -129,9 +134,9 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-4 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="underline">
+            <Link href="/signup" className="underline text-primary">
               Sign up
             </Link>
           </div>
