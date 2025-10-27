@@ -1,3 +1,10 @@
+import { DashboardLayout } from "@/components/dashboard-layout";
+import { MainDashboard } from "@/components/main-dashboard";
+
 export default function Home() {
-  return <></>;
+  return (
+    <DashboardLayout>
+      <MainDashboard />
+    </DashboardLayout>
+  );
 }
