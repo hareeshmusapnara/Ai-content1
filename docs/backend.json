@@ -1,0 +1,303 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the SynergyAI platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the user's company."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Content": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Content",
+      "type": "object",
+      "description": "Represents AI-generated content for different platforms.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the content."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Content)"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Topic of the content."
+        },
+        "platform": {
+          "type": "string",
+          "description": "Target platform for the content (e.g., Blog, Instagram, Meta Ads)."
+        },
+        "generatedText": {
+          "type": "string",
+          "description": "AI-generated content text."
+        },
+        "generatedImageURL": {
+          "type": "string",
+          "description": "URL of the AI-generated image, if applicable.",
+          "format": "uri"
+        },
+        "keywords": {
+          "type": "string",
+          "description": "Relevant keywords for the content."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the content was generated.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the content was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "topic",
+        "platform",
+        "generatedText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentPerformance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContentPerformance",
+      "type": "object",
+      "description": "Represents performance metrics for generated content.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the content performance record."
+        },
+        "contentId": {
+          "type": "string",
+          "description": "Reference to Content. (Relationship: Content 1:1 ContentPerformance)"
+        },
+        "views": {
+          "type": "number",
+          "description": "Number of views for the content."
+        },
+        "likes": {
+          "type": "number",
+          "description": "Number of likes for the content."
+        },
+        "shares": {
+          "type": "number",
+          "description": "Number of shares for the content."
+        },
+        "comments": {
+          "type": "number",
+          "description": "Number of comments for the content."
+        },
+        "ctr": {
+          "type": "number",
+          "description": "Click-through rate for the content."
+        },
+        "roi": {
+          "type": "number",
+          "description": "Return on investment for the content."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the performance data was recorded.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the performance data was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "contentId",
+        "views",
+        "likes",
+        "shares",
+        "comments",
+        "ctr",
+        "roi",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ScheduledPost",
+      "type": "object",
+      "description": "Represents scheduled content posts.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scheduled post."
+        },
+        "contentId": {
+          "type": "string",
+          "description": "Reference to Content. (Relationship: Content 1:N ScheduledPost)"
+        },
+        "scheduledTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the content is scheduled to be posted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the scheduled post (e.g., Pending, Posted, Failed)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the scheduled post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the scheduled post was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "contentId",
+        "scheduledTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Uses path-based ownership for simple security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/content/{contentId}",
+        "definition": {
+          "entityName": "Content",
+          "schema": {
+            "$ref": "#/backend/entities/Content"
+          },
+          "description": "Stores AI-generated content for each user. The userId is denormalized from the parent document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "contentId",
+              "description": "The unique identifier for the content."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/content/{contentId}/performance/{performanceId}",
+        "definition": {
+          "entityName": "ContentPerformance",
+          "schema": {
+            "$ref": "#/backend/entities/ContentPerformance"
+          },
+          "description": "Stores performance metrics for each content piece. The userId is denormalized from the grandparent document, and the contentId is denormalized from the parent document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "contentId",
+              "description": "The unique identifier for the content."
+            },
+            {
+              "name": "performanceId",
+              "description": "The unique identifier for the content performance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/scheduledPosts/{scheduledPostId}",
+        "definition": {
+          "entityName": "ScheduledPost",
+          "schema": {
+            "$ref": "#/backend/entities/ScheduledPost"
+          },
+          "description": "Stores scheduled posts for each user. The userId is denormalized from the parent document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "scheduledPostId",
+              "description": "The unique identifier for the scheduled post."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data is stored under `/users/{userId}`, providing path-based ownership, and content generated by the AI for these users is located under `/users/{userId}/content/{contentId}`. This structure ensures that all data related to a user is nested under their respective ID, simplifying security rules and data retrieval.\n\nContentPerformance documents are stored as a subcollection of Content at `/users/{userId}/content/{contentId}/performance/{performanceId}` to directly associate metrics with individual content pieces. Scheduled posts are stored as a subcollection of User at `/users/{userId}/scheduledPosts/{scheduledPostId}`. This maintains a clear hierarchical structure, with each scheduled post directly linked to a specific user.\n\nThis design achieves authorization independence by ensuring all subcollections inherit authorization context through the path. Security rules can be written based on the `request.auth.uid` without needing `get()` calls to parent documents. QAPs are supported as list operations can be securely performed within each user's data scope (`/users/{userId}`).\n\nThis strict hierarchy and path-based ownership model guarantee that data access can be controlled efficiently and securely."
+  }
+}

@@ -1,0 +1,117 @@
+/**
+ * @fileoverview Firestore Security Rules for SynergyAI.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. All data is nested under
+ * /users/{userId}, and only the authenticated user with the matching {userId}
+ * can read or write their own data. This design prioritizes simplicity and
+ * security, ensuring that users can only access their own information.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile information.
+ * - /users/{userId}/content/{contentId}: Stores AI-generated content for each user.
+ * - /users/{userId}/content/{contentId}/performance/{performanceId}: Stores performance metrics for individual content.
+ * - /users/{userId}/scheduledPosts/{scheduledPostId}: Stores scheduled posts for each user.
+ *
+ * Key Security Decisions:
+ * - Strict User Ownership: Users can only access data under their own user ID.
+ * - No User Listing: Listing all users is explicitly denied.
+ * - Denormalization for Authorization: userId is present in all subcollections to avoid costly `get()` calls in rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Protects the user profiles. Only the authenticated user can read/write their own profile.
+     * @path /users/{userId}
+     * @allow (create) - User with UID 'user_abc' can create their profile if request.auth.uid == 'user_abc'.
+     * @allow (get, update, delete) - User with UID 'user_abc' can read/write their profile if request.auth.uid == 'user_abc'.
+     * @deny (create) - User with UID 'user_xyz' cannot create a profile for user 'user_abc'.
+     * @deny (get, update, delete) - User with UID 'user_xyz' cannot read/write the profile of user 'user_abc'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Protects AI-generated content for each user. Only the authenticated user can read/write their own content.
+     * @path /users/{userId}/content/{contentId}
+     * @allow (create) - User with UID 'user_abc' can create content under their profile.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can read/write content under their profile.
+     * @deny (create) - User with UID 'user_xyz' cannot create content under the profile of user 'user_abc'.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot read/write content under the profile of user 'user_abc'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/content/{contentId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Protects content performance metrics for each content piece. Only the authenticated user can read/write their own content performance metrics.
+     * @path /users/{userId}/content/{contentId}/performance/{performanceId}
+     * @allow (create) - User with UID 'user_abc' can create performance metrics under their content.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can read/write performance metrics under their content.
+     * @deny (create) - User with UID 'user_xyz' cannot create performance metrics under the content of user 'user_abc'.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot read/write performance metrics under the content of user 'user_abc'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/content/{contentId}/performance/{performanceId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Protects scheduled posts for each user. Only the authenticated user can read/write their own scheduled posts.
+     * @path /users/{userId}/scheduledPosts/{scheduledPostId}
+     * @allow (create) - User with UID 'user_abc' can create scheduled posts under their profile.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can read/write scheduled posts under their profile.
+     * @deny (create) - User with UID 'user_xyz' cannot create scheduled posts under the profile of user 'user_abc'.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot read/write scheduled posts under the profile of user 'user_abc'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/scheduledPosts/{scheduledPostId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+  }
+}
